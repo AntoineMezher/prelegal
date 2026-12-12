@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Mutual Non-Disclosure Agreement (Standard Terms)",
+    "description": "Standard terms for a mutual NDA that lets two parties share confidential information for a stated purpose, with obligations on use, protection and return of that information.",
+    "filename": "Mutual-NDA.md"
+  },
+  {
+    "name": "Mutual Non-Disclosure Agreement (Cover Page)",
+    "description": "Cover page for the Mutual NDA where the parties fill in the business terms (purpose, effective date, term, governing law, jurisdiction) and sign.",
+    "filename": "Mutual-NDA-coverpage.md"
+  },
+  {
+    "name": "Cloud Service Agreement",
+    "description": "Standard terms for selling and buying cloud software and SaaS products, covering access and use, fees, confidentiality, warranties, liability and termination.",
+    "filename": "CSA.md"
+  },
+  {
+    "name": "Service Level Agreement",
+    "description": "Uptime and support-response commitments for a cloud service, with service credits when targets are missed. Designed to be used alongside the Cloud Service Agreement.",
+    "filename": "sla.md"
+  },
+  {
+    "name": "Data Processing Agreement",
+    "description": "Terms governing how a provider processes customer personal data as a processor or subprocessor, including security, subprocessors, data subject requests and international transfers (GDPR, UK and other privacy laws).",
+    "filename": "DPA.md"
+  },
+  {
+    "name": "Professional Services Agreement",
+    "description": "Standard terms for a provider delivering professional services under statements of work (SOWs), covering deliverables, fees, IP ownership, warranties and liability.",
+    "filename": "psa.md"
+  },
+  {
+    "name": "Software License Agreement",
+    "description": "Standard terms for licensing software that the customer installs and runs itself, covering the license grant, restrictions, fees, support, warranties and liability.",
+    "filename": "Software-License-Agreement.md"
+  },
+  {
+    "name": "Design Partner Agreement",
+    "description": "Terms for an early-stage product partnership where a design partner gets early access to a product in exchange for feedback.",
+    "filename": "design-partner-agreement.md"
+  },
+  {
+    "name": "Pilot Agreement",
+    "description": "Short-term agreement letting a prospective customer trial or evaluate a product before committing to a full commercial contract.",
+    "filename": "Pilot-Agreement.md"
+  },
+  {
+    "name": "Partnership Agreement",
+    "description": "Standard terms for a business partnership in which each party performs agreed obligations, covering trademarks, feedback, confidentiality, payment and liability.",
+    "filename": "Partnership-Agreement.md"
+  },
+  {
+    "name": "Business Associate Agreement",
+    "description": "HIPAA business associate agreement setting out how a provider may use, disclose and safeguard protected health information (PHI) on behalf of a covered entity.",
+    "filename": "BAA.md"
+  },
+  {
+    "name": "AI Addendum",
+    "description": "Addendum to an existing agreement that covers the use of AI services in a product, including inputs, outputs, model training restrictions and related responsibilities.",
+    "filename": "AI-Addendum.md"
+  }
+]

@@ -1,0 +1,42 @@
+LICENSE NOTICE FOR THE CONTENTS OF THIS DIRECTORY
+
+All legal agreement templates in this "templates" directory are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+  License summary: https://creativecommons.org/licenses/by/4.0/
+  Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+This license applies only to the files in this directory. It is separate from the
+license that covers the rest of the Prelegal project (see LICENSE in the project root).
+
+
+ATTRIBUTION
+
+These templates were created by Common Paper (https://commonpaper.com) and copied
+without modification from Common Paper's public GitHub repositories
+(https://github.com/CommonPaper):
+
+  File                            Source repository                                       Standard
+  ------------------------------  ------------------------------------------------------  ---------------------------------------------------------------
+  Mutual-NDA.md                   https://github.com/CommonPaper/Mutual-NDA                https://commonpaper.com/standards/mutual-nda/1.0
+  Mutual-NDA-coverpage.md         https://github.com/CommonPaper/Mutual-NDA                https://commonpaper.com/standards/mutual-nda/1.0
+  CSA.md                          https://github.com/CommonPaper/CSA                       https://commonpaper.com/standards/cloud-service-agreement/3.0
+  sla.md                          https://github.com/CommonPaper/SLA                       https://commonpaper.com/standards/service-level-agreement/2.0
+  DPA.md                          https://github.com/CommonPaper/DPA                       https://commonpaper.com/standards/data-processing-agreement/1.0
+  psa.md                          https://github.com/CommonPaper/PSA                       https://commonpaper.com/standards/professional-services-agreement/1.0
+  Software-License-Agreement.md   https://github.com/CommonPaper/Software-License-Agreement https://commonpaper.com/standards/software-license-agreement/1.1
+  design-partner-agreement.md     https://github.com/CommonPaper/Design-Partner-Agreement  https://commonpaper.com/standards/design-partner-agreement/1.0
+  Pilot-Agreement.md              https://github.com/CommonPaper/Pilot-Agreement           https://commonpaper.com/standards/pilot-agreement/1.1
+  Partnership-Agreement.md        https://github.com/CommonPaper/Partnership-Agreement     https://commonpaper.com/standards/partnership-agreement/1.0
+  BAA.md                          https://github.com/CommonPaper/BAA                       https://commonpaper.com/standards/business-associate-agreement/1.0
+  AI-Addendum.md                  https://github.com/CommonPaper/AI-Addendum               https://commonpaper.com/standards/ai-addendum/1.0
+
+Retrieved: 12 December 2026.
+
+
+MODIFICATIONS
+
+The files in this directory are unmodified copies of the originals. Documents that
+Prelegal later generates from these templates (for example, with a user's details
+filled in) are adaptations. Under CC BY 4.0 an adaptation must credit Common Paper,
+link to the license, and indicate that changes were made.
