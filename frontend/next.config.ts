@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Static export: FastAPI serves the built out/ folder. Cache Components and Partial
+  // Prefetching are not supported with static export, so they stay off.
+  output: "export",
   turbopack: {
     rules: {
       "*.css": {
