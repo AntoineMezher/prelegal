@@ -42,10 +42,30 @@ def test_linked_terms_fold_possessives_and_plurals_in_order():
     assert linked_terms(markdown) == ["Customer", "Covered Claim"]
 
 
-def test_template_list(client):
+def test_template_list_covers_every_catalog_document(client):
     response = client.get("/api/templates")
     assert response.status_code == 200
-    assert {"id": "mutual-nda", "name": "Mutual Non-Disclosure Agreement"}.items() <= response.json()[0].items()
+    names = [t["name"] for t in response.json()]
+    # 12 catalog entries; the NDA's cover page and standard terms are one document.
+    assert len(names) == 11
+    assert names[0] == "Mutual Non-Disclosure Agreement"
+    assert "Cloud Service Agreement" in names and "AI Addendum" in names
+
+
+def test_every_template_has_clauses_and_fields_but_no_party_roles(client):
+    for summary in client.get("/api/templates").json():
+        template = client.get(f"/api/templates/{summary['id']}").json()
+        assert template["clauses"], summary["id"]
+        assert template["fields"], summary["id"]
+        assert not set(template["roles"]) & set(template["fields"]), summary["id"]
+        assert "Notice Address" not in template["fields"], summary["id"]
+
+
+def test_cloud_service_agreement_fields(client):
+    template = client.get("/api/templates/cloud-service-agreement").json()
+    assert template["roles"] == ["Customer", "Provider"]
+    assert template["fields"][:3] == ["Subscription Period", "Technical Support", "DPA"]
+    assert "Subscription Periods" not in template["fields"]
 
 
 def test_mutual_nda_template(client):

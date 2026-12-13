@@ -26,6 +26,18 @@ class DocumentSpec:
 
 SUPPORTED_DOCUMENTS = [
     DocumentSpec("mutual-nda", "Mutual Non-Disclosure Agreement", "Mutual-NDA.md", ("Party 1", "Party 2")),
+    DocumentSpec("cloud-service-agreement", "Cloud Service Agreement", "CSA.md", ("Customer", "Provider")),
+    DocumentSpec("service-level-agreement", "Service Level Agreement", "sla.md", ("Customer", "Provider")),
+    DocumentSpec("data-processing-agreement", "Data Processing Agreement", "DPA.md", ("Customer", "Provider")),
+    DocumentSpec("professional-services-agreement", "Professional Services Agreement", "psa.md", ("Customer", "Provider")),
+    DocumentSpec(
+        "software-license-agreement", "Software License Agreement", "Software-License-Agreement.md", ("Customer", "Provider")
+    ),
+    DocumentSpec("design-partner-agreement", "Design Partner Agreement", "design-partner-agreement.md", ("Provider", "Partner")),
+    DocumentSpec("pilot-agreement", "Pilot Agreement", "Pilot-Agreement.md", ("Customer", "Provider")),
+    DocumentSpec("partnership-agreement", "Partnership Agreement", "Partnership-Agreement.md", ("Company", "Partner")),
+    DocumentSpec("business-associate-agreement", "Business Associate Agreement", "BAA.md", ("Company", "Provider")),
+    DocumentSpec("ai-addendum", "AI Addendum", "AI-Addendum.md", ("Customer", "Provider")),
 ]
 
 # Linked terms that describe a party rather than the agreement; they live in the signature block.

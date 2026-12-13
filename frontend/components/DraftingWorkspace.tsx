@@ -9,9 +9,33 @@ import DocumentPreview from "./DocumentPreview";
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "Hi! I'm your Prelegal assistant. I'll help you draft a Mutual Non-Disclosure Agreement. " +
-    "To start, who are the two parties, and why will you be sharing confidential information?",
+    "Hi! I'm your Prelegal assistant. I can draft common business agreements such as NDAs, cloud service, " +
+    "data processing and partnership agreements. What would you like to put in place, and with whom?",
 };
+
+type TemplateSummary = { id: string; name: string; description: string };
+
+/** Shown before a document is chosen: what the assistant can draft. */
+function SupportedDocuments() {
+  const [templates, setTemplates] = useState<TemplateSummary[]>([]);
+  useEffect(() => {
+    api<TemplateSummary[]>("/api/templates").then(setTemplates, () => setTemplates([]));
+  }, []);
+  return (
+    <div>
+      <h2 className="text-lg font-semibold text-navy">Documents you can draft</h2>
+      <p className="mt-1 text-sm text-muted">Tell the assistant which one you need. Your document will appear here.</p>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {templates.map((t) => (
+          <li key={t.id} className="rounded-md border border-zinc-200 p-3">
+            <p className="text-sm font-medium text-navy">{t.name}</p>
+            <p className="mt-1 text-xs text-muted">{t.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** Renders the PDF in the browser and saves it. The PDF library is loaded only on first click. */
 async function downloadPdf(title: string, blocks: Block[], fileName: string) {
@@ -32,7 +56,7 @@ async function downloadPdf(title: string, blocks: Block[], fileName: string) {
 
 export default function DraftingWorkspace() {
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
-  const [draft, setDraft] = useState<Draft>(emptyDraft("mutual-nda"));
+  const [draft, setDraft] = useState<Draft>(emptyDraft());
   const [template, setTemplate] = useState<Template | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,11 +128,7 @@ export default function DraftingWorkspace() {
           </p>
         )}
         <div className="rounded-lg border border-zinc-200 bg-white p-10 shadow-sm">
-          {blocks ? (
-            <DocumentPreview blocks={blocks} />
-          ) : (
-            <p className="text-center text-sm text-muted">Your document will appear here.</p>
-          )}
+          {blocks ? <DocumentPreview blocks={blocks} /> : <SupportedDocuments />}
         </div>
       </section>
     </div>

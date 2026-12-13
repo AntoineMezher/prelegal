@@ -64,7 +64,10 @@ def describe_draft(draft: Draft, template: Template) -> str:
 
 
 def system_prompt(draft: Draft, templates: dict[str, Template]) -> str:
-    catalog = "\n".join(f"- {t.id}: {t.name}. {t.description}" for t in templates.values())
+    catalog = "\n".join(
+        f"- {t.id}: {t.name} (party 1: {t.roles[0]}, party 2: {t.roles[1]}). {t.description}"
+        for t in templates.values()
+    )
     template = templates.get(draft.document_id or "")
     if template:
         task = describe_draft(draft, template)

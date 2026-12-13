@@ -83,10 +83,27 @@ def test_prompt_lists_documents_and_the_current_draft(client, fake_model):
     chat(client, draft=start)
     system = model.messages[0]
     assert system["role"] == "system"
-    assert "- mutual-nda: Mutual Non-Disclosure Agreement." in system["content"]
+    assert "- mutual-nda: Mutual Non-Disclosure Agreement (party 1: Party 1, party 2: Party 2)." in system["content"]
     assert "- Purpose: Exploring a deal" in system["content"]
     assert "- Governing Law: (missing)" in system["content"]
     assert model.messages[1:] == HELLO
+
+
+def test_without_a_document_the_prompt_asks_which_one_and_handles_unsupported_requests(client, fake_model):
+    model = fake_model()
+    chat(client, messages=[{"role": "user", "content": "I need an employment contract"}])
+    system = model.messages[0]["content"]
+    assert "No document has been chosen yet" in system
+    assert "explain that you cannot draft it and suggest the closest document" in system
+    assert "- cloud-service-agreement: Cloud Service Agreement (party 1: Customer, party 2: Provider)." in system
+
+
+def test_switching_document_keeps_only_fields_the_new_document_has(client, fake_model):
+    fake_model(document_id="cloud-service-agreement")
+    start = {"document_id": "mutual-nda", "fields": {"Governing Law": "Delaware", "Purpose": "x"}}
+    draft = chat(client, draft=start).json()["draft"]
+    assert draft["document_id"] == "cloud-service-agreement"
+    assert draft["fields"] == {"Governing Law": "Delaware"}
 
 
 def test_only_recent_history_is_sent(client, fake_model):
