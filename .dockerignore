@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.claude
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/.next
+frontend/out
+backend/.venv
+backend/data
+backend/tests

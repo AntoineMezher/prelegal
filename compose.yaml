@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    container_name: prelegal
+    ports:
+      - "8000:8000"
+    # Secrets such as OPENROUTER_API_KEY are passed in at runtime, never baked into the image.
+    env_file:
+      - path: .env
+        required: false
