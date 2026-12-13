@@ -4,8 +4,6 @@ WORKDIR /build/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
-# The page reads ../templates at build time (see frontend/lib/templates.ts).
-COPY templates/ /build/templates/
 RUN npm run build
 
 # Stage 2: the FastAPI backend, which also serves the static frontend.
@@ -19,6 +17,8 @@ WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --locked --no-dev
 COPY backend/app ./app
+COPY templates/ /app/templates/
+COPY catalog.json /app/catalog.json
 COPY --from=frontend /build/frontend/out /app/frontend/out
 EXPOSE 8000
 ENTRYPOINT []

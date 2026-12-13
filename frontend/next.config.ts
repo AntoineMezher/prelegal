@@ -1,17 +1,25 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
-  // Static export: FastAPI serves the built out/ folder. Cache Components and Partial
-  // Prefetching are not supported with static export, so they stay off.
-  output: "export",
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
+const turbopack: NextConfig["turbopack"] = {
+  rules: {
+    "*.css": {
+      loaders: ["@tailwindcss/turbopack"],
+      as: "*.css",
     },
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_DEVELOPMENT_SERVER) {
+    // `next dev` proxies API calls to the FastAPI backend on port 8000.
+    return {
+      turbopack,
+      rewrites: async () => [{ source: "/api/:path*", destination: "http://localhost:8000/api/:path*" }],
+    };
+  }
+  // Production is a static export that FastAPI serves. Cache Components and Partial Prefetching
+  // are not supported with static export, so they stay off. trailingSlash emits /page/index.html,
+  // which FastAPI's StaticFiles(html=True) serves for /page/.
+  return { output: "export", trailingSlash: true, turbopack };
+}

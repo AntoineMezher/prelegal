@@ -1,6 +1,5 @@
 import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { SIGNATURE_ROWS, type Block, type Inline, type NdaDocument } from "@/lib/nda/document";
-import type { Party } from "@/lib/nda/form";
+import { SIGNATURE_ROWS, type Block, type Party, type Run } from "@/lib/document";
 
 const BORDER = "1pt solid #a1a1aa";
 
@@ -16,6 +15,7 @@ const styles = StyleSheet.create({
     borderBottom: BORDER,
   },
   paragraph: { marginBottom: 8 },
+  clause: { marginBottom: 6 },
   small: { fontSize: 8, color: "#71717a", marginBottom: 8 },
   fieldLabel: { fontFamily: "Times-Bold", marginBottom: 1 },
   field: { marginBottom: 8 },
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
 // react-pdf hyphenates long words by default ("commonpa-per.com"); legal text should never be split.
 Font.registerHyphenationCallback((word) => [word]);
 
-function Runs({ runs }: { runs: Inline[] }) {
+function Runs({ runs }: { runs: Run[] }) {
   return runs.map((run, i) => {
     if (run.href) {
       return (
@@ -54,8 +54,8 @@ function Runs({ runs }: { runs: Inline[] }) {
   });
 }
 
-function SignatureTable({ intro, parties }: { intro: string; parties: [Party, Party] }) {
-  const rows = [{ label: "", values: ["PARTY 1", "PARTY 2"] }].concat(
+function SignatureTable({ intro, roles, parties }: { intro: string; roles: [string, string]; parties: [Party, Party] }) {
+  const rows = [{ label: "", values: roles.map((role) => role.toUpperCase()) }].concat(
     SIGNATURE_ROWS.map((row) => ({ label: row.label, values: parties.map(row.value) })),
   );
   return (
@@ -100,21 +100,21 @@ function BlockView({ block }: { block: Block }) {
       );
     case "clause":
       return (
-        <Text style={styles.paragraph}>
-          {block.number}. <Runs runs={block.runs} />
+        <Text style={[styles.clause, { marginLeft: block.level * 18 }]}>
+          {block.label} <Runs runs={block.runs} />
         </Text>
       );
     case "signatures":
-      return <SignatureTable intro={block.intro} parties={block.parties} />;
+      return <SignatureTable intro={block.intro} roles={block.roles} parties={block.parties} />;
   }
 }
 
-/** The filled-in NDA as a react-pdf document. Mirrors NdaPreview block for block. */
-export default function NdaPdf({ document }: { document: NdaDocument }) {
+/** The filled-in document as a react-pdf document. Mirrors DocumentPreview block for block. */
+export default function DocumentPdf({ title, blocks }: { title: string; blocks: Block[] }) {
   return (
-    <Document title="Mutual Non-Disclosure Agreement" creator="Prelegal">
+    <Document title={title} creator="Prelegal">
       <Page size="LETTER" style={styles.page}>
-        {document.map((block, i) => (
+        {blocks.map((block, i) => (
           <BlockView key={i} block={block} />
         ))}
       </Page>

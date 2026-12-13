@@ -1,7 +1,6 @@
-import { SIGNATURE_ROWS, type Block, type Inline, type NdaDocument } from "@/lib/nda/document";
-import type { Party } from "@/lib/nda/form";
+import { SIGNATURE_ROWS, type Block, type Party, type Run } from "@/lib/document";
 
-function Runs({ runs }: { runs: Inline[] }) {
+function Runs({ runs }: { runs: Run[] }) {
   return runs.map((run, i) => {
     if (run.href) {
       return (
@@ -12,14 +11,14 @@ function Runs({ runs }: { runs: Inline[] }) {
     }
     if (run.missing) {
       return (
-        <span key={i} className="rounded bg-amber-100 px-1 text-amber-800">
+        <span key={i} className="rounded bg-accent/20 px-1 text-amber-900">
           {run.text}
         </span>
       );
     }
     if (run.ref) {
       return (
-        <span key={i} className="font-semibold text-blue-800" title="Defined on the Cover Page">
+        <span key={i} className="font-semibold text-navy" title="Defined on the Cover Page">
           {run.text}
         </span>
       );
@@ -28,14 +27,17 @@ function Runs({ runs }: { runs: Inline[] }) {
   });
 }
 
-function SignatureTable({ parties }: { parties: [Party, Party] }) {
+function SignatureTable({ roles, parties }: { roles: [string, string]; parties: [Party, Party] }) {
   return (
     <table className="my-4 w-full border-collapse text-sm">
       <thead>
         <tr>
           <th className="w-1/4 border border-zinc-300 p-2" />
-          <th className="border border-zinc-300 p-2">PARTY 1</th>
-          <th className="border border-zinc-300 p-2">PARTY 2</th>
+          {roles.map((role) => (
+            <th key={role} className="border border-zinc-300 p-2 uppercase">
+              {role}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -77,25 +79,25 @@ function BlockView({ block }: { block: Block }) {
       );
     case "clause":
       return (
-        <p className="my-3">
-          {block.number}. <Runs runs={block.runs} />
+        <p className="my-2" style={{ marginLeft: `${block.level * 1.5}rem` }}>
+          {block.label} <Runs runs={block.runs} />
         </p>
       );
     case "signatures":
       return (
         <>
           <p className="my-3">{block.intro}</p>
-          <SignatureTable parties={block.parties} />
+          <SignatureTable roles={block.roles} parties={block.parties} />
         </>
       );
   }
 }
 
-/** The filled-in NDA as it will appear in the PDF. */
-export default function NdaPreview({ document }: { document: NdaDocument }) {
+/** The filled-in document as it will appear in the PDF. */
+export default function DocumentPreview({ blocks }: { blocks: Block[] }) {
   return (
     <article className="font-serif text-[15px] leading-relaxed text-zinc-900">
-      {document.map((block, i) => (
+      {blocks.map((block, i) => (
         <BlockView key={i} block={block} />
       ))}
     </article>
