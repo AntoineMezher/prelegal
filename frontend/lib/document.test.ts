@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDocument, emptyDraft, pdfFileName, type Block, type Template } from "./document";
+import { DISCLAIMER, buildDocument, emptyDraft, pdfFileName, type Block, type Template } from "./document";
 
 const template: Template = {
   id: "csa",
@@ -33,9 +33,15 @@ describe("buildDocument", () => {
     expect(field(blocks, "Provider")).toMatchObject({ runs: [{ text: "Acme Cloud Inc." }] });
   });
 
+  it("always starts with the draft disclaimer", () => {
+    const [first] = buildDocument(template, emptyDraft("csa"));
+    expect(first).toEqual({ type: "disclaimer", text: DISCLAIMER });
+    expect(DISCLAIMER).toMatch(/^DRAFT - SUBJECT TO LEGAL REVIEW/);
+  });
+
   it("puts the title first, then the cover page, signatures, and the standard terms", () => {
     const blocks = buildDocument(template, emptyDraft("csa"));
-    expect(blocks[0]).toEqual({ type: "title", text: "Cloud Service Agreement" });
+    expect(blocks[1]).toEqual({ type: "title", text: "Cloud Service Agreement" });
     const types = blocks.map((b) => b.type);
     expect(types.indexOf("signatures")).toBeLessThan(types.indexOf("clause"));
     expect(blocks.filter((b) => b.type === "clause")).toEqual([

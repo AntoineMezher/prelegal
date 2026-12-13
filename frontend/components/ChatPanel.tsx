@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-export type ChatMessage = { role: "user" | "assistant"; content: string };
+import type { ChatMessage } from "@/lib/document";
+import { input, submitButton } from "@/lib/ui";
 
 type Props = {
   messages: ChatMessage[];
@@ -70,12 +70,12 @@ export default function ChatPanel({ messages, onSend, busy, error }: Props) {
           placeholder="Type your answer..."
           aria-label="Message"
           maxLength={4000}
-          className="flex-1 resize-none rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          className={`${input} flex-1 resize-none`}
         />
         <button
           type="submit"
           disabled={busy || !text.trim()}
-          className="self-end rounded-md bg-secondary px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+          className={`${submitButton} self-end`}
         >
           Send
         </button>

@@ -64,6 +64,34 @@ def test_signin_with_unknown_email(client):
     assert response.status_code == 401
 
 
+def test_signup_starts_a_session(client):
+    response = client.post("/api/auth/signup", json=ALICE)
+    assert "httponly" in response.headers["set-cookie"].lower()
+    assert client.get("/api/auth/me").json() == {"id": 1, "email": "alice@example.com"}
+
+
+def test_me_without_a_session_is_401(client):
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_sign_up_sign_out_and_sign_back_in(client):
+    client.post("/api/auth/signup", json=ALICE)
+
+    assert client.post("/api/auth/signout").status_code == 204
+    assert client.get("/api/auth/me").status_code == 401
+
+    assert client.post("/api/auth/signin", json=ALICE).status_code == 200
+    assert client.get("/api/auth/me").json()["email"] == "alice@example.com"
+
+
+def test_signed_out_token_no_longer_works(client):
+    client.post("/api/auth/signup", json=ALICE)
+    token = client.cookies["prelegal_session"]
+    client.post("/api/auth/signout")
+    client.cookies.set("prelegal_session", token)
+    assert client.get("/api/auth/me").status_code == 401
+
+
 def test_restart_recreates_the_database(settings):
     with TestClient(create_app(settings)) as first_run:
         assert first_run.post("/api/auth/signup", json=ALICE).status_code == 201

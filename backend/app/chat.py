@@ -8,10 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from . import ai
+from .auth import current_user
 from .templates import Template, Templates
 
 # Only the most recent messages are sent to the model, to keep requests small.
 HISTORY_LIMIT = 20
+MESSAGE_MAX_CHARS = 4000
 
 
 class Party(BaseModel):
@@ -31,7 +33,7 @@ class Draft(BaseModel):
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(max_length=4000)
+    content: str = Field(max_length=MESSAGE_MAX_CHARS)
 
 
 class ChatRequest(BaseModel):
@@ -118,7 +120,7 @@ def apply_turn(draft: Draft, turn: ai.AssistantTurn, templates: dict[str, Templa
     return Draft(document_id=document_id, fields=fields, parties=(parties[0], parties[1]))
 
 
-@router.post("/chat")
+@router.post("/chat", dependencies=[Depends(current_user)])
 def chat(body: ChatRequest, templates: Templates, complete: Completer) -> ChatResponse:
     messages = [{"role": "system", "content": system_prompt(body.draft, templates)}]
     messages += [m.model_dump() for m in body.messages[-HISTORY_LIMIT:]]
@@ -126,4 +128,6 @@ def chat(body: ChatRequest, templates: Templates, complete: Completer) -> ChatRe
         turn = complete(messages)
     except ai.AIUnavailable:
         raise HTTPException(status_code=502, detail="The AI assistant is unavailable right now. Please try again.")
-    return ChatResponse(reply=turn.reply, draft=apply_turn(body.draft, turn, templates))
+    # Capped so the reply, sent back in later requests, always passes ChatMessage validation.
+    reply = turn.reply[:MESSAGE_MAX_CHARS]
+    return ChatResponse(reply=reply, draft=apply_turn(body.draft, turn, templates))

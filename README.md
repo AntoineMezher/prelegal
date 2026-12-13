@@ -1,10 +1,8 @@
 # prelegal
-A platform for drafting common legal agreements
+A platform for drafting common legal agreements by chatting with an AI assistant.
 
-> **🚧 Status: work in progress**
->
-> This project is under active development and is not ready for use yet.
-> The first complete version is expected by **19 December 2026**.
+Sign up, describe what you need, and the assistant picks one of 11 Common Paper agreements and fills in its Cover Page.
+Drafts are saved to your history and download as PDF. Every document is a draft, subject to legal review.
 
 ## Run
 
@@ -21,15 +19,15 @@ The app runs at http://localhost:8000. The SQLite database is temporary: it is r
 ## Layout
 
 - `frontend/`: Next.js, built as static files (`npm run build` writes `frontend/out/`).
-- `backend/`: FastAPI (uv project). Serves the built frontend and the API under `/api`.
-- `templates/`, `catalog.json`: the legal document templates.
-
-API so far: `GET /api/health`, `POST /api/auth/signup`, `POST /api/auth/signin` (credential check only; no sessions yet).
+- `backend/`: FastAPI (uv project). Serves the built frontend and the API under `/api`:
+  auth (cookie sessions), templates, chat (OpenRouter `openrouter/free` with Structured Outputs) and saved documents.
+- `templates/`, `catalog.json`: the Common Paper templates. The backend parses them into Cover Page fields and clauses.
 
 ## Develop
 
 ```powershell
-cd frontend; npm run build          # build the frontend once
-cd ../backend; uv run pytest         # backend tests
-uv run uvicorn app.main:create_app --factory --reload   # http://localhost:8000
+cd backend; uv run uvicorn app.main:create_app --factory --reload --env-file ../.env   # API on :8000
+cd frontend; npm run dev             # UI on :3000, proxies /api to :8000
+cd backend; uv run pytest            # backend tests
+cd frontend; npm test                # frontend unit tests
 ```

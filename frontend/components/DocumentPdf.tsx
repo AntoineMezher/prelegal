@@ -5,6 +5,7 @@ const BORDER = "1pt solid #a1a1aa";
 
 const styles = StyleSheet.create({
   page: { padding: 56, fontFamily: "Times-Roman", fontSize: 10.5, lineHeight: 1.45, color: "#18181b" },
+  disclaimer: { fontSize: 9, padding: 8, marginBottom: 16, border: "1pt solid #ecad0a", color: "#032147" },
   title: { fontFamily: "Times-Bold", fontSize: 18, textAlign: "center", marginBottom: 14 },
   heading: {
     fontFamily: "Times-Bold",
@@ -79,6 +80,8 @@ function SignatureTable({ intro, roles, parties }: { intro: string; roles: [stri
 
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
+    case "disclaimer":
+      return <Text style={styles.disclaimer}>{block.text}</Text>;
     case "title":
       return <Text style={styles.title}>{block.text}</Text>;
     case "heading":

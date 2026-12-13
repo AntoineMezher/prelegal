@@ -1,11 +1,26 @@
 """Chat tests. The LLM is replaced by a fake that records the prompt and returns a scripted turn."""
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app import ai
 from app.chat import get_completer
+from app.main import create_app
 
 HELLO = [{"role": "user", "content": "I need an NDA with Beta LLC"}]
+
+
+@pytest.fixture
+def client(client):
+    """The chat needs a signed-in user, so every test in this module uses one."""
+    client.post("/api/auth/signup", json={"email": "owner@example.com", "password": "secret123"})
+    return client
+
+
+def test_chat_requires_sign_in(settings):
+    with TestClient(create_app(settings)) as anonymous:
+        response = anonymous.post("/api/chat", json={"draft": {}, "messages": HELLO})
+    assert response.status_code == 401
 
 
 class FakeModel:
@@ -122,6 +137,14 @@ def test_ai_failure_is_a_502_with_a_clear_message(client):
     response = chat(client)
     assert response.status_code == 502
     assert response.json()["detail"] == "The AI assistant is unavailable right now. Please try again."
+
+
+def test_a_very_long_reply_is_capped_so_the_conversation_can_continue(client, fake_model):
+    fake_model(reply="x" * 5000)
+    reply = chat(client).json()["reply"]
+    assert len(reply) == 4000
+    follow_up = HELLO + [{"role": "assistant", "content": reply}, {"role": "user", "content": "ok"}]
+    assert chat(client, messages=follow_up).status_code == 200
 
 
 def test_chat_needs_at_least_one_message(client):

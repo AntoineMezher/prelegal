@@ -1,9 +1,21 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import { buildDocument, emptyDraft, pdfFileName, type Block, type Draft, type Template } from "@/lib/document";
-import ChatPanel, { type ChatMessage } from "./ChatPanel";
+import {
+  buildDocument,
+  emptyDraft,
+  pdfFileName,
+  type Block,
+  type ChatMessage,
+  type Draft,
+  type SavedDocument,
+  type Template,
+  type TemplateSummary,
+} from "@/lib/document";
+import { actionButton, card } from "@/lib/ui";
+import ChatPanel from "./ChatPanel";
 import DocumentPreview from "./DocumentPreview";
 
 const GREETING: ChatMessage = {
@@ -13,13 +25,11 @@ const GREETING: ChatMessage = {
     "data processing and partnership agreements. What would you like to put in place, and with whom?",
 };
 
-type TemplateSummary = { id: string; name: string; description: string };
-
 /** Shown before a document is chosen: what the assistant can draft. */
 function SupportedDocuments() {
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
   useEffect(() => {
-    api<TemplateSummary[]>("/api/templates").then(setTemplates, () => setTemplates([]));
+    api<TemplateSummary[]>("/api/templates").then(setTemplates);
   }, []);
   return (
     <div>
@@ -54,13 +64,36 @@ async function downloadPdf(title: string, blocks: Block[], fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function DraftingWorkspace() {
+/** Saves the draft and its chat: creates the document the first time, updates it afterwards. */
+function saveDocument(id: number | null, draft: Draft, messages: ChatMessage[]): Promise<SavedDocument> {
+  const json = { draft, messages };
+  return id === null
+    ? api<SavedDocument>("/api/documents", { json })
+    : api<SavedDocument>(`/api/documents/${id}`, { method: "PUT", json });
+}
+
+export default function DraftingWorkspace({ savedId }: { savedId: number | null }) {
+  const [documentId, setDocumentId] = useState(savedId);
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [draft, setDraft] = useState<Draft>(emptyDraft());
   const [template, setTemplate] = useState<Template | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(savedId !== null);
   const [error, setError] = useState<string | null>(null);
   const [pdfStatus, setPdfStatus] = useState<"idle" | "working" | "error">("idle");
+  const router = useRouter();
+
+  // Reopen a saved document.
+  useEffect(() => {
+    if (savedId === null) return;
+    api<SavedDocument>(`/api/documents/${savedId}`).then(
+      (saved) => {
+        setMessages(saved.messages);
+        setDraft(saved.draft);
+        setBusy(false);
+      },
+      (e: Error) => setError(e.message),
+    );
+  }, [savedId]);
 
   // Load the template whenever the chat settles on a (different) document.
   useEffect(() => {
@@ -79,8 +112,16 @@ export default function DraftingWorkspace() {
       const response = await api<{ reply: string; draft: Draft }>("/api/chat", {
         json: { draft, messages: history },
       });
-      setMessages([...history, { role: "assistant", content: response.reply }]);
+      const conversation: ChatMessage[] = [...history, { role: "assistant", content: response.reply }];
+      setMessages(conversation);
       setDraft(response.draft);
+      // Save to the user's history once the chat has settled on a document.
+      if (response.draft.document_id) {
+        const saved = await saveDocument(documentId, response.draft, conversation);
+        setDocumentId(saved.id);
+        // Put the id in the URL, so a reload reopens this draft and "New document" (/draft/) starts afresh.
+        if (documentId === null) router.replace(`/draft/?id=${saved.id}`);
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -117,7 +158,7 @@ export default function DraftingWorkspace() {
             type="button"
             onClick={handleDownload}
             disabled={!blocks || pdfStatus === "working"}
-            className="shrink-0 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+            className={`${actionButton} shrink-0`}
           >
             {pdfStatus === "working" ? "Preparing PDF..." : "Download PDF"}
           </button>
@@ -127,7 +168,7 @@ export default function DraftingWorkspace() {
             Sorry, the PDF could not be created. Please try again.
           </p>
         )}
-        <div className="rounded-lg border border-zinc-200 bg-white p-10 shadow-sm">
+        <div className={`${card} p-10`}>
           {blocks ? <DocumentPreview blocks={blocks} /> : <SupportedDocuments />}
         </div>
       </section>

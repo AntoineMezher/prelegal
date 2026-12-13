@@ -28,6 +28,13 @@ def client(settings):
 
 
 @pytest.fixture
+def signed_in(client):
+    """A client with a signed-up, signed-in user (the session cookie is kept by the client)."""
+    client.post("/api/auth/signup", json={"email": "owner@example.com", "password": "secret123"})
+    return client
+
+
+@pytest.fixture
 def db(settings):
     reset_db(settings.db_path)
     conn = connect(settings.db_path)

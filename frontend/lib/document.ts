@@ -34,6 +34,13 @@ export type Draft = {
   parties: [Party, Party];
 };
 
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+
+/** API shapes: GET /api/templates, and the saved documents under /api/documents. */
+export type TemplateSummary = { id: string; name: string; description: string };
+export type DocumentSummary = { id: number; title: string; document_id: string | null; updated_at: string };
+export type SavedDocument = DocumentSummary & { draft: Draft; messages: ChatMessage[] };
+
 const emptyParty: Party = { company: "", name: "", title: "", notice_address: "" };
 
 export function emptyDraft(documentId: string | null = null): Draft {
@@ -41,6 +48,7 @@ export function emptyDraft(documentId: string | null = null): Draft {
 }
 
 export type Block =
+  | { type: "disclaimer"; text: string }
   | { type: "title"; text: string }
   | { type: "heading"; text: string }
   | { type: "paragraph"; runs: Run[]; small?: boolean }
@@ -65,8 +73,13 @@ function value(text: string | undefined, placeholder: string): Run[] {
   return [trimmed ? { text: trimmed } : { text: `[${placeholder}]`, missing: true }];
 }
 
+export const DISCLAIMER =
+  "DRAFT - SUBJECT TO LEGAL REVIEW. This document was prepared with AI assistance and must be reviewed by a " +
+  "qualified lawyer before it is signed or relied on.";
+
 export function buildDocument(template: Template, draft: Draft): Block[] {
   return [
+    { type: "disclaimer", text: DISCLAIMER },
     { type: "title", text: template.name },
     { type: "heading", text: "Cover Page" },
     {

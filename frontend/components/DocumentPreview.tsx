@@ -58,6 +58,12 @@ function SignatureTable({ roles, parties }: { roles: [string, string]; parties: 
 
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
+    case "disclaimer":
+      return (
+        <p role="note" className="mb-6 rounded-md border border-accent bg-accent/10 px-4 py-3 font-sans text-sm text-navy">
+          {block.text}
+        </p>
+      );
     case "title":
       return <h1 className="mb-4 text-center text-2xl font-bold">{block.text}</h1>;
     case "heading":
