@@ -1,5 +1,5 @@
 {
   "enabledPlugins": {
-    "feature-dev@claude-plugins-official": true
+    "feature-dev@anthropic-plugin-directory": true
   }
 }
